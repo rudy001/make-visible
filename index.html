@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>游 · Whale in Type — Rudy Guo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efe9d9;color:#092a34;font-family:Arial,'Microsoft YaHei',sans-serif;--accent:#e03a14;--paper:#fbf5e6;overflow-x:hidden}
+body.dark{color:#d4f8ee;--accent:#82e3d3;--paper:#052430;background:#052430}
+main{position:relative;height:100svh;min-height:570px;isolation:isolate;--pad:clamp(22px,4.2vw,80px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer,.title,.hint{position:absolute;pointer-events:none}
+header,footer{display:flex;justify-content:space-between;align-items:center;left:var(--pad);right:var(--pad)}
+header{top:4.5%;border-top:1.5px solid;padding-top:12px;font-size:13px;letter-spacing:.1em}
+a{pointer-events:auto;color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.title{top:13%;left:var(--pad)}h1{font-size:clamp(66px,8vw,150px);font-family:'Songti SC','Noto Serif SC',SimSun,serif;line-height:1;margin:0 0 .12em -.045em;font-weight:800}
+small{font:11px/1.4 Consolas,monospace;letter-spacing:.11em}.title span{color:var(--accent)}
+.hint{right:var(--pad);bottom:16%;font-size:12px;line-height:1.8;text-align:right}
+footer{bottom:5%;gap:12px}.tools{display:flex;gap:6px;pointer-events:auto;align-items:center;flex-wrap:wrap}
+button,label{border:1px solid currentColor;color:inherit;border-radius:2px;display:inline-flex;align-items:center;background:var(--paper);font:600 14px/1 Arial,"Microsoft YaHei",sans-serif;padding:0 14px;min-height:46px;gap:10px}
+button{cursor:pointer}button:hover,button:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input{font-family:inherit;line-height:1.1;font-size:20px;font-weight:bold;border:0;background:none;border-bottom:1px solid;color:var(--accent);width:2.6em;text-align:center;border-radius:0;outline:0}
+#save{background:#0c333d;color:#fff7e8;border-color:#0c333d}.dark #save{background:#9ee8d5;color:#001927}
+#lang{pointer-events:auto;background:transparent;border:0;min-height:30px;padding:0 2px;margin-left:12px;font-size:13px}
+button:active{transform:translateY(1px)}.credit{font-weight:bold;text-align:right;white-space:nowrap}.credit small{display:block;margin-top:5px}
+@media(max-width:680px){main{min-height:610px;--pad:5.3vw}header{font-size:11px;letter-spacing:.02em;padding-top:5px}small{font-size:10px}.title{top:12%}h1{font-size:65px}.title small{font-size:9px}.hint{bottom:22%;font-size:11px}footer{flex-direction:column;align-items:stretch;bottom:4%}.credit{display:flex;align-items:center;justify-content:space-between;font-size:13px}.tools{display:grid;grid-template-columns:1.42fr 1fr 1fr 1fr;gap:4px}button,label{justify-content:center;padding:0 4px;font-size:12px;gap:3px}input{width:1.55em;font-size:18px}#lang{margin-left:5px}}
+
+body,body.dark{background:#021324;color:#ebfaff;--paper:#0b2c3d;--accent:#a1ecdb}
+header{top:4%;text-shadow:0 1px 5px #002033;letter-spacing:.16em;border-top:1px solid #e6f5f36b}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(#00101c80,transparent 26%,transparent 69%,#00102095)}
+canvas{z-index:-2}
+.title{top:15%;text-shadow:0 2px 16px #002438ab}
+h1{font-size:clamp(62px,7vw,138px)}
+.title span{color:#ffe4b3}.hint{bottom:14%;color:#cce3e6}.tools{gap:10px}
+button,label{border-color:#a9dbe550;background:#03233588;border-radius:24px;padding-inline:20px;font-weight:500}
+#save,.dark #save{background:#d7fbec;color:#002439;border-color:#d7fbec}
+.credit{font-size:15px}#letter{width:2em}#lang{font-size:13px}
+@media(max-width:680px){.title{top:12%}.title h1{font-size:66px}.hint{bottom:21%}.tools{gap:4px}button,label{padding-inline:5px}#letter{width:1.5em}.credit{font-size:14px}.title small{letter-spacing:.12em}}
+</style>
+<main>
+  <canvas id="sea" tabindex="0" aria-label="双击放大。拖动旋转鲸鱼，方向键调整角度，空格暂停。Drag or use arrow keys to rotate. Space pauses."></canvas>
+  <header><strong id="series">让看不见的东西被看见</strong><div><small>RUDY GUO &nbsp; / &nbsp; 001</small><button id="lang">EN</button></div></header>
+  <div class="title"><h1 id="mark">游</h1><small><span>01</span>　WHALE IN TYPE</small></div>
+  <div class="hint"><span id="tip">拖动旋转，双击看细节</span><br><small id="count"></small></div>
+  <footer><div class="tools">
+    <label><span id="change">换字</span><input id="letter" value="游" maxlength="36" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <button id="color">夜游</button><button id="pause">暂停</button><button id="save">存图 ↓</button>
+  </div><a class="credit" href="https://github.com/rudy001/make-visible" target="_blank" rel="noopener">GitHub ↗ <small>RUDY001 / MAKE-VISIBLE</small></a></footer>
+</main>
+<script src="whale.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const sea=el('sea'), letter=el('letter');
+let brush;
+try { brush=Whale.engine(sea); } catch (e) {
+  document.querySelector('.hint').innerHTML='需要支持 WebGL 2 的浏览器<br>WebGL 2 is required.';
+  document.querySelector('.tools').hidden=true;throw e;
+}
+let night=false, en=navigator.language.slice(0,2)!=='zh', paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let light=0,zoom=1, targetZoom=1, t=1.07, then=performance.now(), glyph='游', yaw=0, pitch=0, pointer=null, dirty=true;
+const say=(a,b)=>en?b:a;
+function labels(){
+  document.documentElement.lang=say('zh-Hans','en');
+  el('series').textContent=say('让看不见的东西被看见','MAKE VISIBLE');
+  el('tip').textContent=say('拖动旋转，双击看细节','Drag to turn. Double-click to zoom.');
+  el('change').textContent=say('换字','Glyph');
+  el('color').textContent=night?say('白昼','Day'):say('夜游','Night');
+  el('pause').textContent=paused?say('继续','Play'):say('暂停','Pause');
+  el('save').textContent=say('存图 ↓','PNG ↓');
+  el('lang').textContent=say('EN','中文');
+  el('count').textContent='WEBGL 2  /  ' + brush.triangles.toLocaleString('en-US')+' TRIANGLES';
+}
+function resize(){
+  const ratio=Math.min(devicePixelRatio||1,2,2160/Math.max(sea.clientWidth,sea.clientHeight));
+  sea.width=Math.round(sea.clientWidth*ratio);sea.height=Math.round(sea.clientHeight*ratio);dirty=true;
+}
+function state(){
+  const portrait=sea.height>sea.width;
+  return {glyph,night:light,script:light*.58,zoom:zoom*(portrait?1.095:.89),angle:yaw-.227+.163*Math.sin(.6*(t-1.07)),
+    tilt:pitch+.13*Math.cos(.69*t)-.036,roll:(portrait?.565:.218)+.119*Math.sin(.78*t),
+    centerX:portrait?.497:.546,centerY:portrait?.478:.505};
+}
+function render(now){
+  if(Math.abs(light-Number(night))>.0003){light+=(Number(night)-light)*.063;dirty=true}
+  if(!paused)t+=Math.min(80,now-then)*.001;
+  then=now;
+  if(Math.abs(targetZoom-zoom)>.0001){zoom+=(targetZoom-zoom)*.16;dirty=true;}
+  if(!paused||dirty){brush.draw(t,state());dirty=false}
+  requestAnimationFrame(render);
+}
+function rotate(x,y){
+  yaw+=x;pitch=Math.max(-1.2,Math.min(1.2,pitch+y));dirty=true;
+}
+sea.onpointerdown=e=>{sea.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY]};
+sea.onpointermove=e=>{
+  if(!pointer)return;
+  rotate((e.clientX-pointer[0])*4/sea.clientWidth,(e.clientY-pointer[1])*3/sea.clientHeight);
+  pointer=[e.clientX,e.clientY];
+};
+sea.onlostpointercapture=sea.onpointercancel=sea.onpointerup=()=>{pointer=null};
+sea.ondblclick=()=>{targetZoom=targetZoom===1?3.55:1};
+sea.onkeydown=e=>{
+  if(e.key==='Enter'){sea.ondblclick();return}
+  const i=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft',' '].indexOf(e.key);
+  if(i<0)return;e.preventDefault();
+  if(i===4)el('pause').click();else rotate([0,.16,0,-.16][i],[-.12,0,.12,0][i]);
+};
+el('lang').onclick=()=>{en=!en;labels()};
+el('color').onclick=()=>{night=!night;document.body.classList.toggle('dark',night);labels();dirty=true};
+el('pause').onclick=()=>{paused=!paused;labels()};
+letter.onfocus=()=>letter.select();
+function edit(){
+  const s=letter.value.trim().replace(/[\p{Cc}\p{Z}]/gu,'');
+  const parts=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)].map(v=>v.segment):Array.from(s);
+  if(!parts.length)return;
+  glyph=parts.at(-1);letter.value=glyph;el('mark').textContent=glyph;dirty=true;
+}
+letter.oninput=e=>{if(!e.isComposing)edit()};
+letter.oncompositionend=edit;letter.onblur=()=>{letter.value=glyph};
+el('save').onclick=()=>{
+  const paper=document.createElement('canvas'),ratio=sea.width/sea.height;
+  paper.width=Math.round(3200*Math.min(1,ratio));paper.height=Math.round(3200/Math.max(1,ratio));
+  const press=Whale.engine(paper);
+  press.draw(t,state());
+  paper.toBlob(b=>{
+    const gl=paper.getContext('webgl2');gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    if(!b)return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='make-visible-001.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  });
+};
+window.addEventListener('resize',resize);
+resize();labels();requestAnimationFrame(render);
+</script>
+</html>
